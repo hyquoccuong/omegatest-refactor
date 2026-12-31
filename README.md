@@ -62,11 +62,37 @@ giữ nguyên nghiệp vụ, nâng cấp nền tảng.
        (pint --test, phpstan/larastan, phpunit, `vp check`, `vue-tsc`). Test DB-backed
        (`LegacyQuizAttemptGenerationTest`, cần MySQL thật qua Docker) tự `markTestSkipped`
        nếu không có DB — CI không restore dữ liệu production, chỉ chạy các test thuần.
-4. [ ] Module 1: Ngân hàng câu hỏi & đề thi
+4. [~] Module 1: Ngân hàng câu hỏi & đề thi — đang làm, xem mục bên dưới
 5. [ ] Module 2: Đăng ký thi, tổ chức ca/phòng
 6. [ ] Module 3: Chấm thi & phúc khảo
 7. [ ] Module 4: Làm bài thi trực tiếp + giám sát phòng thi realtime (Reverb)
 8. [ ] Tích hợp HiFACE — tách thành adapter riêng, có interface rõ ràng
+
+## Module 1 — Ngân hàng câu hỏi & đề thi (tiến độ)
+
+Đã làm (lớp dữ liệu, chưa có UI):
+
+- Migration + model cho ngân hàng câu hỏi: `question_categories`, `topics`, `questions`,
+  `question_answers`, `question_options`. Phạm vi hiện tại: chỉ loại multiplechoice/group
+  (chiếm đa số dữ liệu thật, 88+7/103) — các loại khác (matching/cloze/drag-drop/
+  speaking_mindmap) và bảng con tương ứng để đợt sau, khi xây editor riêng cho từng loại.
+- Migration + model cho cấu trúc đề thi mẫu (KHÁC quiz_attempt/quiz_final đã golden-master):
+  `quizzes`, `quiz_sections`, `quiz_parts`, `quiz_slots`.
+- 3 quyết định đã chốt với người dùng:
+    1. `question_options` giữ nguyên dạng key-value đa năng như code gốc (không chuẩn hoá
+       thành cột thật).
+    2. Section→Part→Slot giữ khoá ghép `[quiz_id, index]` như code gốc (không đổi sang
+       `section_id`/`part_id` chuẩn) — dùng package `awobaz/compoships` (tương thích
+       Laravel 13/PHP 8.3, đã xác nhận cài & chạy được) để khai báo quan hệ
+       `hasMany`/`belongsTo` nhiều cột.
+    3. Bật lại rule tổng `time_limit` các section không vượt quá đề (đã bị comment out
+       ngầm trong code gốc) — **chưa làm ở bước này**, sẽ thêm khi viết `QuizSectionRequest`.
+- Test `tests/Feature/QuestionBankModelsTest.php`: xác nhận quan hệ khoá ghép
+  Quiz→Section→Part→Slot hoạt động đúng (phát hiện và sửa 1 lỗi thật: tham số
+  `foreignKey`/`localKey` của Compoships bị đảo ngược — xem lịch sử commit).
+
+Việc còn lại: CRUD Inertia/Vue cho danh mục câu hỏi + soạn câu hỏi multiplechoice/group,
+sau đó UI soạn cấu trúc đề thi.
 
 ## Quirk cần quyết định (phát hiện khi viết golden-master test)
 
