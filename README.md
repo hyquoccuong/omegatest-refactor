@@ -32,11 +32,22 @@ giữ nguyên nghiệp vụ, nâng cấp nền tảng.
 2. [ ] Golden-master test cho 3 thuật toán rủi ro cao — viết trước khi đụng vào bất kỳ
    module nghiệp vụ nào:
    - [x] Random câu hỏi theo slot (`tests/Legacy/LegacyQuizAttemptGenerationTest.php`)
-   - [ ] Tính điểm + lệch điểm giữa giám khảo (`AssignExaminerController`)
-   - [ ] Điều kiện mở/đóng ca thi theo giờ (`QuizController::confirm`)
+   - [x] Tính điểm + lệch điểm giữa giám khảo (`tests/Legacy/LegacyGradingDeviationTest.php`)
+   - [x] Điều kiện mở/đóng ca thi theo giờ (`tests/Legacy/LegacyExamShiftTimingTest.php`)
+   - **Cả 3 đã xong — 23 test, 529 assertion, pass toàn bộ.** Phát hiện 1 quirk thật
+     của code gốc cần quyết định trước khi migrate: xem "Quirk cần quyết định" bên dưới.
 3. [ ] CI (lint + test) chạy trên container
 4. [ ] Module 1: Ngân hàng câu hỏi & đề thi
 5. [ ] Module 2: Đăng ký thi, tổ chức ca/phòng
 6. [ ] Module 3: Chấm thi & phúc khảo
 7. [ ] Module 4: Làm bài thi trực tiếp + giám sát phòng thi realtime (Reverb)
 8. [ ] Tích hợp HiFACE — tách thành adapter riêng, có interface rõ ràng
+
+## Quirk cần quyết định (phát hiện khi viết golden-master test)
+`QuizController::confirm()` tính giờ kết thúc kỳ thi bằng mốc `23:59:00` của ngày cuối
+(`end_date`), **không phải `23:59:59`** — mất đúng 59 giây cuối ngày. Một thí sinh bấm
+vào thi lúc 23:59:30 ngày cuối sẽ bị coi là "kỳ thi đã kết thúc" dù vẫn còn trong ngày.
+Đã ghi lại đúng hành vi này trong golden-master test (`test_quirk_exam_is_considered_ended_at_23_59_30_on_last_day`)
+để giữ nguyên nghiệp vụ mặc định. **Cần hỏi người phụ trách nghiệp vụ**: đây là chủ đích
+(có lý do) hay chỉ là lỗi viết `23:59:00` nhầm thay vì `23:59:59`, trước khi quyết định
+giữ nguyên hay sửa khi viết module mới.
