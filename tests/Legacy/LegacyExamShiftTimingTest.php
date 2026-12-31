@@ -48,7 +48,6 @@ class LegacyExamShiftTimingTest extends TestCase
      * Port phần tính status_exam (dòng ~133: `if ($exam_start > time())...`).
      *
      * @param  string  $beginDate  Chuỗi ngày bất kỳ `strtotime()` hiểu được, chỉ phần NGÀY được dùng.
-     * @param  string  $endDate
      */
     private function computeStatusExam(string $mode, string $beginDate, string $endDate, int $now): int
     {

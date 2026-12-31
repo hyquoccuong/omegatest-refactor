@@ -1,5 +1,7 @@
 <?php
 
+use Unisharp\Laravelfilemanager\LaravelFilemanagerServiceProvider;
+
 /**
  * Bịt lỗ hổng CÓ THẬT trong composer.lock của omegatest-prod: gói
  * unisharp/laravel-filemanager (v1.8.0, pin cứng trong composer.lock) tự khai
@@ -27,4 +29,4 @@ require '/var/www/html/vendor/autoload.php';
  * Nên chỉ cần ép autoload đúng case MỘT LẦN ở đây; sau đó mọi tham chiếu case khác
  * (như trong config/app.php) đều tự resolve đúng, không cần class_alias.
  */
-class_exists(\Unisharp\Laravelfilemanager\LaravelFilemanagerServiceProvider::class);
+class_exists(LaravelFilemanagerServiceProvider::class);

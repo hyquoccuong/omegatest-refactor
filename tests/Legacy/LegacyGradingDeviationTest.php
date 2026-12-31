@@ -38,9 +38,9 @@ class LegacyGradingDeviationTest extends TestCase
      * Port 1:1 của đoạn code tính lệch điểm trong AssignExaminerController.
      *
      * @param  float[]  $otherGradersScores  Điểm các giám khảo KHÁC đã chấm trong cùng nhóm/section.
-     * @param  float    $currentScore        Điểm giám khảo vừa nộp ($sum_grades trong code gốc).
-     * @param  float|null  $marginLimit      $attempt['quiz']['margin_limit'].
-     * @param  bool  $isLastPendingGrader    true nếu $last_grade == 0 (không còn ai khác chưa chấm).
+     * @param  float  $currentScore  Điểm giám khảo vừa nộp ($sum_grades trong code gốc).
+     * @param  float|null  $marginLimit  $attempt['quiz']['margin_limit'].
+     * @param  bool  $isLastPendingGrader  true nếu $last_grade == 0 (không còn ai khác chưa chấm).
      */
     private function isGroupDeviant(
         array $otherGradersScores,

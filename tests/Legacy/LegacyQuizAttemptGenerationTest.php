@@ -72,9 +72,9 @@ class LegacyQuizAttemptGenerationTest extends TestCase
      * Port 1:1 của foreach-loop chính trong QuizAttempt::start().
      *
      * @param  array<int,string>  $usedQuestionIds  Danh sách id đã dùng, truyền theo tham chiếu
-     *                                               để port đúng ngữ nghĩa "chống trùng trong 1 attempt".
+     *                                              để port đúng ngữ nghĩa "chống trùng trong 1 attempt".
      * @return array<int,array{part_index:int,section_index:int,question_id:int,slot:int,max_mark:float}>|null
-     *         null nếu không sinh được đủ câu hỏi (tương đương `return []` của code gốc).
+     *                                                                                                         null nếu không sinh được đủ câu hỏi (tương đương `return []` của code gốc).
      */
     private function generateAttemptSlots(array $quiz, array &$usedQuestionIds = []): ?array
     {
@@ -159,7 +159,7 @@ class LegacyQuizAttemptGenerationTest extends TestCase
         $quiz = $quiz->fetch(PDO::FETCH_ASSOC);
         $this->assertNotFalse($quiz, "Quiz id={$quizId} không tồn tại trong DB test — dump có thể đã đổi.");
 
-        $parts = $pdo->prepare("SELECT * FROM tbl_quiz_parts WHERE quiz_id = ? ORDER BY `index`");
+        $parts = $pdo->prepare('SELECT * FROM tbl_quiz_parts WHERE quiz_id = ? ORDER BY `index`');
         $parts->execute([$quizId]);
         $quiz['parts'] = $parts->fetchAll(PDO::FETCH_ASSOC);
 

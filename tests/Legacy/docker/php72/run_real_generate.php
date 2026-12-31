@@ -1,4 +1,9 @@
 <?php
+
+use App\QuizAttempt;
+use App\User;
+use Illuminate\Contracts\Console\Kernel;
+
 /**
  * Gọi THẬT QuizAttempt::generate() (không port lại) — hàm đang được cấu hình dùng
  * cho 628/633 exam_quizzes thật (type=2, "sinh mã đề").
@@ -15,21 +20,21 @@
  */
 require '/var/www/html/app/functions.php';
 $app = require '/var/www/html/bootstrap/app.php';
-$kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
-\DB::beginTransaction(); // outer — mọi thứ bên trong, kể cả generate(), nằm trong này
+DB::beginTransaction(); // outer — mọi thứ bên trong, kể cả generate(), nằm trong này
 
 try {
-    $realUserId = (int) \DB::table('users')->value('id');
-    $fakeUser = new \App\User();
+    $realUserId = (int) DB::table('users')->value('id');
+    $fakeUser = new User;
     $fakeUser->id = $realUserId;
     $fakeUser->exists = true;
-    \Auth::setUser($fakeUser);
+    Auth::setUser($fakeUser);
 
     $now = date('Y-m-d H:i:s');
 
-    $finalId = \DB::table('tbl_quiz_finals')->insertGetId([
+    $finalId = DB::table('tbl_quiz_finals')->insertGetId([
         'preview' => 0,
         'number_of_beat' => '1',
         'quiz_id' => 1, // tái dùng quiz_id thật (Matran01) cho hợp lý, không bắt buộc
@@ -50,7 +55,7 @@ try {
         'updated_at' => $now,
     ]);
 
-    \DB::table('tbl_quiz_section_finals')->insert([
+    DB::table('tbl_quiz_section_finals')->insert([
         'final_id' => $finalId,
         'user_id' => $realUserId,
         'index' => 1,
@@ -62,7 +67,7 @@ try {
         'updated_at' => $now,
     ]);
 
-    \DB::table('tbl_quiz_part_finals')->insert([
+    DB::table('tbl_quiz_part_finals')->insert([
         'final_id' => $finalId,
         'user_id' => $realUserId,
         'section_index' => 1,
@@ -83,7 +88,7 @@ try {
     ];
     $finalSlotIds = [];
     foreach ($slotDefs as $def) {
-        $finalSlotIds[] = \DB::table('tbl_question_finals')->insertGetId([
+        $finalSlotIds[] = DB::table('tbl_question_finals')->insertGetId([
             'question_id' => $def['question_id'],
             'final_id' => $finalId,
             'user_id' => $realUserId,
@@ -100,50 +105,50 @@ try {
         ]);
     }
     // 1 dòng data cho slot đầu tiên — mô phỏng layout câu trả lời đã chốt sẵn trong mã đề.
-    \DB::table('tbl_question_data_finals')->insert([
+    DB::table('tbl_question_data_finals')->insert([
         'question_attempt_id' => $finalSlotIds[0],
         'key' => 'shuffle_answer',
         'value' => '1',
     ]);
 
-    $realExamQuizId = (int) \DB::table('exam_quizzes')->value('id');
+    $realExamQuizId = (int) DB::table('exam_quizzes')->value('id');
     $examQuiz = [
         'id' => $realExamQuizId,
         'layout' => json_encode([$finalId]), // chỉ 1 mã đề -> array_rand deterministic
     ];
 
-    $result = \App\QuizAttempt::generate($examQuiz, 0);
+    $result = QuizAttempt::generate($examQuiz, 0);
 
-    if (empty($result) || !($result instanceof \App\QuizAttempt)) {
+    if (empty($result) || ! ($result instanceof QuizAttempt)) {
         echo "GENERATE_FAILED\n";
-        \DB::rollBack();
+        DB::rollBack();
         exit(1);
     }
 
     $attemptId = $result->id;
 
-    $sections = \DB::table('tbl_quiz_section_attempts')->where('attempt_id', $attemptId)->get();
-    $parts = \DB::table('tbl_quiz_part_attempts')->where('attempt_id', $attemptId)->get();
-    $slots = \DB::table('tbl_question_attempts')->where('attempt_id', $attemptId)->orderBy('slot')->get();
+    $sections = DB::table('tbl_quiz_section_attempts')->where('attempt_id', $attemptId)->get();
+    $parts = DB::table('tbl_quiz_part_attempts')->where('attempt_id', $attemptId)->get();
+    $slots = DB::table('tbl_question_attempts')->where('attempt_id', $attemptId)->orderBy('slot')->get();
     $slotIds = $slots->pluck('id')->all();
-    $data = \DB::table('tbl_question_attempt_data')->whereIn('question_attempt_id', $slotIds)->get();
+    $data = DB::table('tbl_question_attempt_data')->whereIn('question_attempt_id', $slotIds)->get();
 
-    echo "QUIZ_ATTEMPT=" . json_encode([
+    echo 'QUIZ_ATTEMPT='.json_encode([
         'quiz_id' => $result->quiz_id,
         'quiz_final_id' => $result->quiz_final_id,
         'exam_quiz_id' => $result->exam_quiz_id,
         'time_limit' => $result->time_limit,
         'time_left' => $result->time_left,
-    ]) . "\n";
-    echo "SECTIONS=" . json_encode($sections) . "\n";
-    echo "PARTS=" . json_encode($parts) . "\n";
-    echo "SLOTS=" . json_encode($slots) . "\n";
-    echo "DATA=" . json_encode($data) . "\n";
+    ])."\n";
+    echo 'SECTIONS='.json_encode($sections)."\n";
+    echo 'PARTS='.json_encode($parts)."\n";
+    echo 'SLOTS='.json_encode($slots)."\n";
+    echo 'DATA='.json_encode($data)."\n";
 
-    \DB::rollBack();
-} catch (\Throwable $e) {
-    \DB::rollBack();
-    echo "EXCEPTION: " . get_class($e) . ": " . $e->getMessage() . "\n";
-    echo $e->getTraceAsString() . "\n";
+    DB::rollBack();
+} catch (Throwable $e) {
+    DB::rollBack();
+    echo 'EXCEPTION: '.get_class($e).': '.$e->getMessage()."\n";
+    echo $e->getTraceAsString()."\n";
     exit(1);
 }
