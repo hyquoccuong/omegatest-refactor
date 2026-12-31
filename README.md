@@ -22,10 +22,18 @@ giữ nguyên nghiệp vụ, nâng cấp nền tảng.
 - `../omegatest-prod` — snapshot mã nguồn + .git thật đang chạy trên server, dùng làm
   tham chiếu đối chiếu nghiệp vụ (golden-master test) khi migrate từng module.
 
+## Quyết định nghiệp vụ đã chốt
+- **Giữ tính năng random câu hỏi theo slot** (nhánh `type=random` của `QuizAttempt::start`)
+  dù hiện chưa đề VSTEP35 nào dùng (387/387 slot trong dữ liệu production đều static) —
+  dự kiến dùng cho đề luyện thi/TUYCHON sau này. Không cắt phạm vi.
+
 ## Lộ trình
 1. [x] Scaffold Laravel 13 + Inertia + Vue 3, xác nhận build chạy được
-2. [ ] Golden-master test cho: random câu hỏi theo slot, tính điểm + lệch điểm,
-   điều kiện mở/đóng ca thi — viết trước khi đụng vào bất kỳ module nghiệp vụ nào
+2. [ ] Golden-master test cho 3 thuật toán rủi ro cao — viết trước khi đụng vào bất kỳ
+   module nghiệp vụ nào:
+   - [x] Random câu hỏi theo slot (`tests/Legacy/LegacyQuizAttemptGenerationTest.php`)
+   - [ ] Tính điểm + lệch điểm giữa giám khảo (`AssignExaminerController`)
+   - [ ] Điều kiện mở/đóng ca thi theo giờ (`QuizController::confirm`)
 3. [ ] CI (lint + test) chạy trên container
 4. [ ] Module 1: Ngân hàng câu hỏi & đề thi
 5. [ ] Module 2: Đăng ký thi, tổ chức ca/phòng
