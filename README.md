@@ -1,0 +1,34 @@
+# Omegatest Refactor — Laravel 13 + Inertia.js + Vue 3
+
+Repo refactor cho hệ thống thi Omegatest (production gốc: xem repo `omegatest-prod`),
+giữ nguyên nghiệp vụ, nâng cấp nền tảng.
+
+## Stack (đã xác nhận chạy được)
+- Backend: **Laravel 13.50** (PHP ^8.3, test với 8.3.30 qua Laragon)
+- Frontend: **Inertia.js 3.8 + Vue 3.5 + TypeScript + Tailwind 4**
+- Auth: Laravel Fortify — bật sẵn: đăng ký (registration), xác thực 2 lớp (2FA),
+  passkeys, xác nhận mật khẩu cho hành động nhạy cảm. Tắt: xác thực email (hệ
+  thống cũ không yêu cầu, thí sinh đăng ký qua luồng riêng — xem lại khi migrate
+  `Frontend\LoginController@apiExamRegistration`)
+- Queue: Horizon (thay worker `while(true)` cũ) — **chưa cài, làm ở giai đoạn sau**
+- Realtime: Reverb (thay polling) — **chưa cài, làm ở giai đoạn sau**
+
+## Môi trường local đã xác nhận
+- PHP: `C:\laragon\bin\php\php-8.3.30-Win32-vs16-x64`
+- Composer: `C:\ProgramData\ComposerSetup\bin\composer.phar`
+- `composer install`, `npm install`, `php artisan migrate`, `npm run build` — tất cả chạy OK
+
+## Liên hệ với bản production
+- `../omegatest-prod` — snapshot mã nguồn + .git thật đang chạy trên server, dùng làm
+  tham chiếu đối chiếu nghiệp vụ (golden-master test) khi migrate từng module.
+
+## Lộ trình
+1. [x] Scaffold Laravel 13 + Inertia + Vue 3, xác nhận build chạy được
+2. [ ] Golden-master test cho: random câu hỏi theo slot, tính điểm + lệch điểm,
+   điều kiện mở/đóng ca thi — viết trước khi đụng vào bất kỳ module nghiệp vụ nào
+3. [ ] CI (lint + test) chạy trên container
+4. [ ] Module 1: Ngân hàng câu hỏi & đề thi
+5. [ ] Module 2: Đăng ký thi, tổ chức ca/phòng
+6. [ ] Module 3: Chấm thi & phúc khảo
+7. [ ] Module 4: Làm bài thi trực tiếp + giám sát phòng thi realtime (Reverb)
+8. [ ] Tích hợp HiFACE — tách thành adapter riêng, có interface rõ ràng
