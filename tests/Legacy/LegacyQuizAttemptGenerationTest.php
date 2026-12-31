@@ -37,11 +37,14 @@ class LegacyQuizAttemptGenerationTest extends TestCase
 {
     private static ?PDO $pdo = null;
 
+    private static bool $connectionAttempted = false;
+
     protected function setUp(): void
     {
         parent::setUp();
 
-        if (self::$pdo === null) {
+        if (! self::$connectionAttempted) {
+            self::$connectionAttempted = true;
             $host = getenv('LEGACY_DB_HOST') ?: '127.0.0.1';
             $port = getenv('LEGACY_DB_PORT') ?: '33061';
             $user = getenv('LEGACY_DB_USER') ?: 'root';
@@ -56,11 +59,11 @@ class LegacyQuizAttemptGenerationTest extends TestCase
                     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
                 );
             } catch (\Throwable $e) {
-                self::$pdo = false; // sentinel: đã thử và không kết nối được
+                self::$pdo = null;
             }
         }
 
-        if (self::$pdo === false) {
+        if (self::$pdo === null) {
             $this->markTestSkipped(
                 'Không kết nối được LEGACY_DB (MySQL chứa dữ liệu production restore). '
                 .'Xem tests/Legacy/README.md để dựng môi trường.'
