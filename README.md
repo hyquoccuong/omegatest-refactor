@@ -59,9 +59,9 @@ giữ nguyên nghiệp vụ, nâng cấp nền tảng.
     - **28 test, 591 assertion, pass toàn bộ.** Phát hiện 1 quirk thật của code gốc cần
       quyết định trước khi migrate: xem "Quirk cần quyết định" bên dưới.
 3. [x] CI (lint + test) chạy trên GitHub Actions — `.github/workflows/tests.yml`
-   (pint --test, phpstan/larastan, phpunit, `vp check`, `vue-tsc`). Test DB-backed
-   (`LegacyQuizAttemptGenerationTest`, cần MySQL thật qua Docker) tự `markTestSkipped`
-   nếu không có DB — CI không restore dữ liệu production, chỉ chạy các test thuần.
+       (pint --test, phpstan/larastan, phpunit, `vp check`, `vue-tsc`). Test DB-backed
+       (`LegacyQuizAttemptGenerationTest`, cần MySQL thật qua Docker) tự `markTestSkipped`
+       nếu không có DB — CI không restore dữ liệu production, chỉ chạy các test thuần.
 4. [ ] Module 1: Ngân hàng câu hỏi & đề thi
 5. [ ] Module 2: Đăng ký thi, tổ chức ca/phòng
 6. [ ] Module 3: Chấm thi & phúc khảo
